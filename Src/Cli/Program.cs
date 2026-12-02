@@ -18,6 +18,38 @@ switch (chosenDay)
 
         break;
 
+    case "2":
+
+        List<char> repeatedWaypoints = [.. "roygbv"];
+
+        List<char> routeWaypoints = [.. File.ReadAllText("day2.txt")];
+
+        int previousPosition = 0;
+        int totalDistance = 0;
+
+        foreach (char routeWaypoint in routeWaypoints)
+        {
+            int newPosition = repeatedWaypoints.IndexOf(routeWaypoint);
+
+            if (newPosition == previousPosition)
+            {
+                totalDistance += repeatedWaypoints.Count;
+            }
+            else if (newPosition > previousPosition) {
+                totalDistance += (newPosition - previousPosition);
+            }
+            else
+            {
+                totalDistance += (repeatedWaypoints.Count - (previousPosition - newPosition));
+            }
+
+            previousPosition = newPosition;
+        }
+
+        Console.WriteLine("Distance travelled: {0}", totalDistance);
+
+        break;
+
     default:
         throw new ArgumentException("You were warned ...");
 }
