@@ -12,20 +12,24 @@ switch (chosenDay)
         .OrderByDescending(group => group.Value)
         .ToList();
 
-        Console.WriteLine("Most frequently occurring multiplied: {0}", orderedGroupedIds[2].Key * orderedGroupedIds[1].Key * orderedGroupedIds[0].Key);
+        // part 1
+        Console.WriteLine("1.1: Most frequently occurring multiplied: {0}", orderedGroupedIds[2].Key * orderedGroupedIds[1].Key * orderedGroupedIds[0].Key);
+
+        // part 2
         orderedGroupedIds.Reverse();
-        Console.WriteLine("Least frequently occurring multiplied: {0}", orderedGroupedIds[2].Key * orderedGroupedIds[1].Key * orderedGroupedIds[0].Key);
+        Console.WriteLine("1.2: Least frequently occurring multiplied: {0}", orderedGroupedIds[2].Key * orderedGroupedIds[1].Key * orderedGroupedIds[0].Key);
 
         break;
 
     case "2":
 
+        // part 1
         List<char> repeatedWaypoints = [.. "roygbv"];
 
         List<char> routeWaypoints = [.. File.ReadAllText("day2.txt")];
 
         int previousPosition = 0;
-        int totalDistance = 0;
+        int totalDistancePart1 = 0;
 
         foreach (char routeWaypoint in routeWaypoints)
         {
@@ -33,20 +37,31 @@ switch (chosenDay)
 
             if (newPosition == previousPosition)
             {
-                totalDistance += repeatedWaypoints.Count;
+                totalDistancePart1 += repeatedWaypoints.Count;
             }
             else if (newPosition > previousPosition) {
-                totalDistance += (newPosition - previousPosition);
+                totalDistancePart1 += (newPosition - previousPosition);
             }
             else
             {
-                totalDistance += (repeatedWaypoints.Count - (previousPosition - newPosition));
+                totalDistancePart1 += (repeatedWaypoints.Count - (previousPosition - newPosition));
             }
 
             previousPosition = newPosition;
         }
 
-        Console.WriteLine("Distance travelled: {0}", totalDistance);
+        Console.WriteLine("2.1: Distance travelled: {0}", totalDistancePart1);
+
+        // part 2
+        int totalDistancePart2 = 0;
+
+        for (int i = 0; i < repeatedWaypoints.Count; i++)
+        {
+            totalDistancePart2 += ((routeWaypoints.Count(w => w == repeatedWaypoints[i])) * 6) - 1;
+        }
+
+        Console.WriteLine("2.2: Distance travelled: {0}", totalDistancePart2 + 1);
+
 
         break;
 
