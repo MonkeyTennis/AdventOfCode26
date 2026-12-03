@@ -62,6 +62,58 @@ switch (chosenDay)
 
         Console.WriteLine("2.2: Distance travelled: {0}", totalDistancePart2 + 1);
 
+        break;
+
+    case "3":
+
+        string[] lines = await File.ReadAllLinesAsync("day3.txt");
+        int maxYLength = lines.Length;
+        int maxXLength = lines[0].Length;
+
+        Dictionary<Tuple<int, int>, bool> map = new Dictionary<Tuple<int, int>, bool>();
+        int currentLineNumber = 1;
+
+        foreach (string line in lines)
+        {
+            int currentCharNumber = 1;
+
+            foreach (char point in line)
+            {
+                map.Add(Tuple.Create<int, int>(currentCharNumber, currentLineNumber), point == '#');
+
+                currentCharNumber++;
+            }
+
+            currentLineNumber++;
+        }
+
+        int squareCount = 0;
+
+        foreach (var coordinate in map)
+        {
+            if (coordinate.Value)
+            {
+                int squaredYCoord = 1;
+                int squaredXCoord = 1;
+
+                while (coordinate.Key.Item1 + squaredXCoord <= maxXLength && coordinate.Key.Item2 + squaredYCoord <= maxYLength)
+                {
+                    Tuple<int, int> upperRight = Tuple.Create(coordinate.Key.Item1 + squaredXCoord, coordinate.Key.Item2);
+                    Tuple<int, int> lowerLeft = Tuple.Create(coordinate.Key.Item1, coordinate.Key.Item2 + squaredYCoord);
+                    Tuple<int, int> lowerRight = Tuple.Create(coordinate.Key.Item1 + squaredXCoord, coordinate.Key.Item2 + squaredYCoord);
+
+                    if (map[upperRight] && map[lowerLeft] && map[lowerRight])
+                    {
+                        squareCount++;
+                    }
+
+                    squaredXCoord++;
+                    squaredYCoord++;
+                }
+            }
+        }
+
+        Console.WriteLine("3.1: Found {0} squares", squareCount);
 
         break;
 
