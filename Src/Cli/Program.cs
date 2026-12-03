@@ -1,10 +1,14 @@
-﻿Console.WriteLine("Choose a day of the month from 1-24 (obvs. not beyond today. OBVS!!)");
+﻿using System.Data.SqlTypes;
+using System.Diagnostics;
+
+Console.WriteLine("Choose a day of the month from 1-24 (obvs. not beyond today. OBVS!!)");
 string? chosenDay = Console.ReadLine();
+
+var sw = Stopwatch.StartNew();
 
 switch (chosenDay)
 {
 	case "1":
-
         List<int> ids = [.. File.ReadLines("day1.txt").Select(row => int.Parse(row))];
 
         var orderedGroupedIds = ids.GroupBy<int, int>(id => id)
@@ -13,10 +17,17 @@ switch (chosenDay)
         .ToList();
 
         // part 1
+        sw.Stop();
+        Console.WriteLine($"Elapsed: {sw.ElapsedMilliseconds} ms");
         Console.WriteLine("1.1: Most frequently occurring multiplied: {0}", orderedGroupedIds[2].Key * orderedGroupedIds[1].Key * orderedGroupedIds[0].Key);
 
         // part 2
+        sw.Restart();
+
         orderedGroupedIds.Reverse();
+
+        sw.Stop();
+        Console.WriteLine($"Elapsed: {sw.ElapsedMilliseconds} ms");
         Console.WriteLine("1.2: Least frequently occurring multiplied: {0}", orderedGroupedIds[2].Key * orderedGroupedIds[1].Key * orderedGroupedIds[0].Key);
 
         break;
@@ -50,9 +61,13 @@ switch (chosenDay)
             previousPosition = newPosition;
         }
 
+        sw.Stop();
+        Console.WriteLine($"Elapsed: {sw.ElapsedMilliseconds} ms");
         Console.WriteLine("2.1: Distance travelled: {0}", totalDistancePart1);
 
         // part 2
+        sw.Restart();
+
         int totalDistancePart2 = 0;
 
         for (int i = 0; i < repeatedWaypoints.Count; i++)
@@ -60,17 +75,19 @@ switch (chosenDay)
             totalDistancePart2 += ((routeWaypoints.Count(w => w == repeatedWaypoints[i])) * 6) - 1;
         }
 
+        sw.Stop();        
+        Console.WriteLine($"Elapsed: {sw.ElapsedMilliseconds} ms");
         Console.WriteLine("2.2: Distance travelled: {0}", totalDistancePart2 + 1);
 
         break;
 
     case "3":
-
+        // part 1
         string[] lines = await File.ReadAllLinesAsync("day3.txt");
         int maxYLength = lines.Length;
         int maxXLength = lines[0].Length;
 
-        Dictionary<Tuple<int, int>, bool> map = new Dictionary<Tuple<int, int>, bool>();
+        List<Tuple<int, int>> map = [];
         int currentLineNumber = 1;
 
         foreach (string line in lines)
@@ -79,7 +96,10 @@ switch (chosenDay)
 
             foreach (char point in line)
             {
-                map.Add(Tuple.Create<int, int>(currentCharNumber, currentLineNumber), point == '#');
+                if (point == '#')
+                {
+                    map.Add(Tuple.Create<int, int>(currentCharNumber, currentLineNumber));
+                }                
 
                 currentCharNumber++;
             }
@@ -91,29 +111,53 @@ switch (chosenDay)
 
         foreach (var coordinate in map)
         {
-            if (coordinate.Value)
+            int squareSideLength = 1;
+
+            while (coordinate.Item1 + squareSideLength <= maxXLength && coordinate.Item2 + squareSideLength <= maxYLength)
             {
-                int squaredYCoord = 1;
-                int squaredXCoord = 1;
+                Tuple<int, int> upperRight = Tuple.Create(coordinate.Item1 + squareSideLength, coordinate.Item2);
+                Tuple<int, int> lowerRight = Tuple.Create(upperRight.Item1, upperRight.Item2 + squareSideLength);
+                Tuple<int, int> lowerLeft = Tuple.Create(lowerRight.Item1 - squareSideLength, lowerRight.Item2);
 
-                while (coordinate.Key.Item1 + squaredXCoord <= maxXLength && coordinate.Key.Item2 + squaredYCoord <= maxYLength)
+                if (map.Contains(upperRight) && map.Contains(lowerLeft) && map.Contains(lowerRight))
                 {
-                    Tuple<int, int> upperRight = Tuple.Create(coordinate.Key.Item1 + squaredXCoord, coordinate.Key.Item2);
-                    Tuple<int, int> lowerLeft = Tuple.Create(coordinate.Key.Item1, coordinate.Key.Item2 + squaredYCoord);
-                    Tuple<int, int> lowerRight = Tuple.Create(coordinate.Key.Item1 + squaredXCoord, coordinate.Key.Item2 + squaredYCoord);
+                    squareCount++;
+                }
 
-                    if (map[upperRight] && map[lowerLeft] && map[lowerRight])
+                squareSideLength++;
+            }
+        }
+
+        sw.Stop();
+        Console.WriteLine($"Elapsed: {sw.ElapsedMilliseconds} ms");        
+        Console.WriteLine("3.1: Found {0} squares", squareCount);
+
+        // part 2
+        sw.Restart();
+
+        foreach (var cornerA in map)
+        {
+            foreach (var cornerB in map)
+            {
+                if (cornerB.Item1 > cornerA.Item1 && cornerB.Item2 > cornerA.Item2)
+                {
+                    var vector = Tuple.Create<int, int>(cornerB.Item1 - cornerA.Item1, cornerB.Item2 - cornerA.Item2);
+                    var rotatedVector = Tuple.Create<int, int>(vector.Item2, -vector.Item1);
+
+                    var cornerC = Tuple.Create<int, int>(cornerB.Item1 + rotatedVector.Item1, cornerB.Item2 + rotatedVector.Item2);
+                    var cornerD = Tuple.Create<int, int>(cornerA.Item1 + rotatedVector.Item1, cornerA.Item2 + rotatedVector.Item2);
+
+                    if (map.Contains(cornerC) && map.Contains(cornerD))
                     {
                         squareCount++;
                     }
-
-                    squaredXCoord++;
-                    squaredYCoord++;
                 }
             }
         }
 
-        Console.WriteLine("3.1: Found {0} squares", squareCount);
+        sw.Stop();
+        Console.WriteLine($"Elapsed: {sw.ElapsedMilliseconds} ms");
+        Console.WriteLine("3.2: Found {0} squares", squareCount);
 
         break;
 
