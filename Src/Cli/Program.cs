@@ -161,6 +161,15 @@ switch (chosenDay)
 
         break;
 
+    case "4":
+
+        // erm
+
+
+        break;
+
+
+
     default:
         throw new ArgumentException("You were warned ...");
 }
